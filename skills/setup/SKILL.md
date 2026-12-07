@@ -34,6 +34,11 @@ it. Tell them how for their client:
 
 They choose their organization and approve access. Then go back to step 1.
 
+This sign-in connects the MCP client. For terminal commands, have the person
+run `zya login` separately and check the selected organization with `zya whoami`.
+The CLI's [access guide](https://zenitya.com/docs/access.md) explains when to
+request additional scopes.
+
 ## 3. Show what they have
 
 1. List the tools on the `zenitya` server. Tool names are
@@ -44,9 +49,10 @@ They choose their organization and approve access. Then go back to step 1.
 3. Summarise both in a short list, and suggest one or two questions the person
    could ask that use them.
 
-If there are no tools and no skills, the person's organization has not granted
-any to their groups yet. An owner or admin grants them in the Zenitya app at
-https://app.zenitya.com under **Groups**.
+If both lists are empty, check that the person chose the intended organization
+and that it has deployed tools or skills granted to their groups. Owners and
+admins can review those grants in the Zenitya app under **Groups** or with
+`zya groups view <group-id> --json` using their personal CLI login.
 
 ## Next
 
