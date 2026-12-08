@@ -10,6 +10,10 @@ plugin adds that connection to your agent, plus two skills:
   skills with the `zya` CLI, so one person builds a workflow and the whole team
   has it.
 
+The plugin signs you in to MCP. For CLI commands, run `zya login` separately.
+See the [CLI access guide](https://zenitya.com/docs/access) for deploy scopes,
+secret writes, service accounts, and group grants.
+
 The plugin follows [Agent Plugins 1.0.0](https://agent-plugins.org) and also
 ships a Claude Code manifest.
 

@@ -10,27 +10,31 @@ deployed with the `zya` CLI. A skill is a `SKILL.md` folder in the same
 project. After a deploy, an owner or admin grants them to groups, and every
 agent connected to the organization's MCP endpoint can use them.
 
-The CLI ships its own docs, matched to the installed version. Treat them as
-the source of truth over this file:
+Read https://zenitya.com/docs/agents.md for the current workflow. If the
+website is unavailable, use `zya docs agents`. For the installed version's
+commands and examples, use the built-in reference.
 
 ```sh
-zya docs agents      # how to drive the CLI as an agent: read this first
 zya docs tools       # writing tools
 zya docs skills      # publishing skills
 zya docs cli         # every command and option
 ```
 
-If `zya docs` is missing, run `zya update`. If commands cannot run, read
-https://zenitya.com/docs/agents.md and the other topics at
-`https://zenitya.com/docs/<topic>.md`.
+Use the latest CLI. Run `zya update --check` to check and `zya update` to update.
+The access guide at https://zenitya.com/docs/access.md covers login scopes
+and group grants.
 
 ## Before you start
 
 1. `zya --version`. If it fails, install the CLI with
    `curl -fsSL https://zenitya.dev/install.sh | sh` and use
    `~/.zenitya/bin/zya` until a new shell picks up the PATH.
-2. `zya whoami --json`. If it fails with `error[AUTH_INVALID]`, ask the person
-   to run `zya login` themselves: it opens a browser for Google sign-in.
+2. Before a remote operation, run `zya whoami --json` and verify the identity,
+   organization and scopes. A person completes Google sign-in in their browser.
+   Ask them for `zya login` for browsing or calling granted tools. An owner or
+   admin uses `zya login --scope deploy` for deploys and build inspection,
+   `configure` for secret writes, and `service_accounts` for account and key
+   management. Combine scopes with commas, such as `deploy,configure`.
 3. If anything fails with `error[ACCESS_NOT_GRANTED]`, Zenitya is in private
    beta. Send the person to https://zenitya.com/early-access and stop.
 
@@ -41,7 +45,7 @@ https://zenitya.com/docs/agents.md and the other topics at
 2. Create a project, or work in the existing one (it has a `zenitya.json`):
 
    ```sh
-   zya new my-tools && cd my-tools && bun install
+   zya projects new my-tools && cd my-tools && bun install
    ```
 
 3. Write the tool in `src/index.ts`. Its `description` and the schema's
@@ -50,36 +54,39 @@ https://zenitya.com/docs/agents.md and the other topics at
 4. Check and run it locally until the result is right, and show the result:
 
    ```sh
-   bun run check
-   zya exec <tool> --local --data '{"...": "..."}'
+   bun check
+   zya tools exec <tool> --local --data '{"...": "..."}'
    ```
 
-5. Ask before deploying, then deploy:
+5. Confirm the deployment is authorized and check the `deploy` scope before running:
 
    ```sh
-   zya deploy --json
+   zya projects deploy --json
    ```
 
-6. Tell the person to grant the tool to a group in the Zenitya app
-   (https://app.zenitya.com, **Groups**, the group, the tool). You cannot do
-   that from the CLI. Then check it with `zya tools list --json` and
-   `zya exec <tool> --data '{...}'`.
+6. Check whether the person's groups grant the tool with `zya tools list --json`.
+   Owners and admins can grant tools and skills in the app under **Groups** or
+   with `zya groups tools set` and `zya groups skills set`. For an authorized
+   grant change, inspect `zya groups view <group-id> --json` first. The `set`
+   command replaces the whole list for that kind of grant. Then call the
+   granted tool with `zya tools exec <tool> --data '{...}'`.
 
 ## Skills for the team
 
 Put each skill in `skills/<name>/SKILL.md` in the project, with `name` and
 `description` frontmatter. Refer to tools by their full name,
-`<project>.<tool>`. `zya deploy` publishes skills with the tools, and they are
+`<project>.<tool>`. `zya projects deploy` publishes skills with the tools, and they are
 granted to groups the same way. A project with only skills sets
 `"skillsOnly": true` in `zenitya.json`. Details: `zya docs skills`.
 
 ## Rules
 
 - Never put a secret in source, on the command line or in this chat. Give the
-  person `zya secrets set NAME --stdin` to run themselves.
+  person `zya secrets set NAME --stdin` to run themselves. A personal login
+  needs `configure` to set the value.
 - Deployed tools have no internet access unless the project sets
   `"network": { "allowEgress": true }` in `zenitya.json`. See
   `zya docs config`.
 - Ask before calling a deployed tool that changes data.
-- Errors print `error[CODE]: ...` with a hint. Follow the hint;
-  `zya docs agents` lists every code and what to do.
+- Errors print `error[CODE]: ...`. Follow the hint if present and consult
+  `zya docs agents` for common errors.
