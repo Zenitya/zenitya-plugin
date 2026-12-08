@@ -20,7 +20,7 @@ zya docs skills      # publishing skills
 zya docs cli         # every command and option
 ```
 
-If the CLI is older than 0.15.0 or `zya docs` is missing, run `zya update`.
+Use the latest CLI. Run `zya update --check` to check and `zya update` to update.
 The access guide at https://zenitya.com/docs/access.md covers login scopes
 and group grants.
 
