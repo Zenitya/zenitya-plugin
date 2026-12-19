@@ -15,6 +15,7 @@ website is unavailable, use `zya docs agents`. For the installed version's
 commands and examples, use the built-in reference.
 
 ```sh
+zya docs deploy      # source preview, Bun workspaces and builds
 zya docs tools       # writing tools
 zya docs skills      # publishing skills
 zya docs cli         # every command and option
@@ -48,6 +49,12 @@ and group grants.
    zya projects new my-tools && cd my-tools && bun install
    ```
 
+   For a new Bun monorepo (CLI 0.16.0 or later), use
+   `zya projects new my-tools --monorepo`, then
+   `cd my-tools && bun install && cd apps/zenitya`. In an existing workspace,
+   keep the root `bun.lock` and work from the app containing `zenitya.json`.
+   Declare shared packages as runtime dependencies with `workspace:*`.
+
 3. Write the tool in `src/index.ts`. Its `description` and the schema's
    `.describe()` text are what other agents choose by: say what it does, when
    to use it and what it returns. Return small, aggregated results.
@@ -58,7 +65,10 @@ and group grants.
    zya tools exec <tool> --local --data '{"...": "..."}'
    ```
 
-5. Confirm the deployment is authorized and check the `deploy` scope before running:
+5. Preview with `zya projects deploy --dry-run --json` (CLI 0.16.0 or later).
+   Check `workspacePackages`, `included` and `excluded` for unexpected files,
+   including files in shared packages. The preview runs locally without a login.
+   Confirm the deployment is authorized and check the `deploy` scope before running:
 
    ```sh
    zya projects deploy --json
@@ -73,7 +83,7 @@ and group grants.
 
 ## Skills for the team
 
-Put each skill in `skills/<name>/SKILL.md` in the project, with `name` and
+Put each skill in `skills/<name>/SKILL.md` beside the app’s `zenitya.json`, with `name` and
 `description` frontmatter. Refer to tools by their full name,
 `<project>.<tool>`. `zya projects deploy` publishes skills with the tools, and they are
 granted to groups the same way. A project with only skills sets
